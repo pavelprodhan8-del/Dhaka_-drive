@@ -160,12 +160,20 @@ fun AuthScreen(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     if (errorMsg != null) {
-                        Text(
-                            text = errorMsg ?: "",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = SignalRed,
-                            textAlign = TextAlign.Center,
-                        )
+                        Surface(
+                            color = SignalRed.copy(alpha = 0.16f),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, SignalRed.copy(alpha = 0.7f)),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = errorMsg ?: "",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = TextPrimary,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            )
+                        }
                     }
 
                     Button(

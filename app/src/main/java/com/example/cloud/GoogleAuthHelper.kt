@@ -107,10 +107,24 @@ object GoogleAuthHelper {
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (_: GetCredentialCancellationException) {
-            Result.failure(Exception("Sign-in cancelled"))
+        } catch (e: GetCredentialCancellationException) {
+            val raw = e.message?.trim().orEmpty().ifBlank { "empty reason" }
+            Result.failure(
+                Exception("Google Sign-In stopped ($raw). If you tapped a Gmail account, verify APK SHA-1 matches Firebase."),
+            )
         } catch (e: GetCredentialException) {
-            Result.failure(Exception(e.message ?: "Google Sign-In failed"))
+            val raw = e.message.orEmpty()
+            val isConfigIssue = raw.contains("28444") ||
+                raw.contains("developer", ignoreCase = true) ||
+                raw.contains("10") ||
+                raw.contains("reauth", ignoreCase = true) ||
+                raw.contains("16")
+            val msg = if (isConfigIssue) {
+                "Google Sign-In configuration mismatch ($raw). Check Firebase SHA-1 matches this APK."
+            } else {
+                raw.ifBlank { "Google Sign-In failed (${e.javaClass.simpleName})" }
+            }
+            Result.failure(Exception(msg))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Sign-in failed"))
         }
