@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">Dhaka Drive</string>
+    <string name="tagline">Bangladesh Driving Simulator</string>
+    <string name="menu_play">PLAY</string>
+    <string name="menu_showroom">CAR SHOWROOM</string>
+    <string name="menu_garage">GARAGE</string>
+    <string name="menu_missions">MISSIONS</string>
+    <string name="menu_certificates">CERTIFICATES</string>
+    <string name="menu_settings">SETTINGS</string>
+    <string name="action_buy">BUY</string>
+    <string name="action_equip">EQUIP</string>
+    <string name="action_equipped">EQUIPPED</string>
+    <string name="action_drive">DRIVE</string>
+    <string name="action_next_round">NEXT ROUND</string>
+    <string name="action_main_menu">MAIN MENU</string>
+    <string name="action_retry">RETRY</string>
+    <string name="action_resume">RESUME</string>
+    <string name="action_refuel">REFUEL</string>
+    <string name="action_repair">REPAIR</string>
+    <string name="action_back">Back</string>
+    <string name="low_fuel_warning">LOW FUEL</string>
+    <string name="wrong_side_warning">WRONG SIDE!</string>
+    <string name="red_light_warning">RED LIGHT VIOLATION!</string>
+    <string name="police_chase_warning">POLICE CHASE</string>
+    <string name="certificate_heading">Certificate of Completion</string>
+    <string name="certificate_academy">Bangladesh Private Driving Academy</string>
+    <string name="certificate_status_passed">PASSED &amp; CERTIFIED</string>
+</resources>

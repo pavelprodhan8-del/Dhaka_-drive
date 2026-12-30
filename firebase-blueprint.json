@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "CloudPlayerProfile": {
+      "title": "CloudPlayerProfile",
+      "description": "Cloud-synced Dhaka Drive player profile and overall progression",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner" },
+        "playerName": { "type": "string", "description": "Display driver name" },
+        "coins": { "type": "integer", "description": "Current coin balance" },
+        "selectedCarId": { "type": "string", "description": "ID of active car" },
+        "highestUnlockedRound": { "type": "integer", "description": "Highest unlocked stage (1..50)" },
+        "completedCount": { "type": "integer", "description": "Completed rounds count (0..50)" },
+        "totalStars": { "type": "integer", "description": "Total stars earned (0..150)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Immutable creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last sync timestamp" }
+      },
+      "required": ["userId", "playerName", "coins", "selectedCarId", "highestUnlockedRound", "completedCount", "totalStars", "createdAt", "updatedAt"]
+    },
+    "CloudOwnedCar": {
+      "title": "CloudOwnedCar",
+      "description": "Cloud-synced owned vehicle with paint, wheel, upgrades, fuel, and damage",
+      "type": "object",
+      "properties": {
+        "carId": { "type": "string" },
+        "paintIndex": { "type": "integer" },
+        "wheelIndex": { "type": "integer" },
+        "engineLevel": { "type": "integer" },
+        "brakeLevel": { "type": "integer" },
+        "nitroLevel": { "type": "integer" },
+        "fuelPercent": { "type": "number" },
+        "damagePercent": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["carId", "paintIndex", "wheelIndex", "engineLevel", "brakeLevel", "nitroLevel", "fuelPercent", "damagePercent", "createdAt", "updatedAt"]
+    },
+    "CloudCertificate": {
+      "title": "CloudCertificate",
+      "description": "Cloud-synced completion certificate for a stage",
+      "type": "object",
+      "properties": {
+        "roundNumber": { "type": "integer" },
+        "playerName": { "type": "string" },
+        "roadTitle": { "type": "string" },
+        "carName": { "type": "string" },
+        "completionTimeSec": { "type": "integer" },
+        "coinsEarned": { "type": "integer" },
+        "stars": { "type": "integer" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roundNumber", "playerName", "roadTitle", "carName", "completionTimeSec", "coinsEarned", "stars", "completedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public driver ranking entry without PII",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "highestRound": { "type": "integer" },
+        "completedCount": { "type": "integer" },
+        "totalStars": { "type": "integer" },
+        "selectedCarName": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "highestRound", "completedCount", "totalStars", "selectedCarName", "updatedAt"]
+    },
+    "AppReleaseConfig": {
+      "title": "AppReleaseConfig",
+      "description": "Developer-published update metadata checked by players at runtime",
+      "type": "object",
+      "properties": {
+        "latestVersionCode": { "type": "integer" },
+        "latestVersionName": { "type": "string" },
+        "apkDownloadUrl": { "type": "string" },
+        "releaseNotes": { "type": "string" },
+        "mandatory": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["latestVersionCode", "latestVersionName", "apkDownloadUrl", "releaseNotes", "mandatory", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/CloudPlayerProfile" },
+      "description": "Owner-only player profile and progression"
+    },
+    "/users/{userId}/ownedCars/{carId}": {
+      "schema": { "$ref": "#/entities/CloudOwnedCar" },
+      "description": "Owner-only garage vehicles and upgrades"
+    },
+    "/users/{userId}/certificates/{roundId}": {
+      "schema": { "$ref": "#/entities/CloudCertificate" },
+      "description": "Owner-only stage completion certificates"
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Signed-in readable public leaderboard (no email/PII)"
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppReleaseConfig" },
+      "description": "Cloud auto-update config document (latest_release), admin-write only"
+    }
+  }
+}

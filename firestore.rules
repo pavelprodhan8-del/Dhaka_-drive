@@ -1,0 +1,195 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'pavelprodhan8@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidString(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    function isPastOrNow(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidProfile(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'playerName', 'coins', 'selectedCarId',
+          'highestUnlockedRound', 'completedCount', 'totalStars',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'playerName', 'coins', 'selectedCarId',
+          'highestUnlockedRound', 'completedCount', 'totalStars',
+          'createdAt', 'updatedAt'
+        ])
+        && data.userId == userId
+        && isValidString(data.playerName, 1, 40)
+        && data.coins is int && data.coins >= 0 && data.coins <= 10000000
+        && isValidString(data.selectedCarId, 1, 64)
+        && data.highestUnlockedRound is int && data.highestUnlockedRound >= 1 && data.highestUnlockedRound <= 50
+        && data.completedCount is int && data.completedCount >= 0 && data.completedCount <= 50
+        && data.totalStars is int && data.totalStars >= 0 && data.totalStars <= 150
+        && isPastOrNow(data.createdAt)
+        && isPastOrNow(data.updatedAt);
+    }
+
+    function isValidOwnedCar(data, carId) {
+      return data.keys().hasAll([
+          'carId', 'paintIndex', 'wheelIndex', 'engineLevel',
+          'brakeLevel', 'nitroLevel', 'fuelPercent', 'damagePercent',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'carId', 'paintIndex', 'wheelIndex', 'engineLevel',
+          'brakeLevel', 'nitroLevel', 'fuelPercent', 'damagePercent',
+          'createdAt', 'updatedAt'
+        ])
+        && data.carId == carId
+        && data.paintIndex is int && data.paintIndex >= 0 && data.paintIndex <= 20
+        && data.wheelIndex is int && data.wheelIndex >= 0 && data.wheelIndex <= 10
+        && data.engineLevel is int && data.engineLevel >= 1 && data.engineLevel <= 5
+        && data.brakeLevel is int && data.brakeLevel >= 1 && data.brakeLevel <= 5
+        && data.nitroLevel is int && data.nitroLevel >= 1 && data.nitroLevel <= 5
+        && data.fuelPercent is number && data.fuelPercent >= 0 && data.fuelPercent <= 100
+        && data.damagePercent is number && data.damagePercent >= 0 && data.damagePercent <= 100
+        && isPastOrNow(data.createdAt)
+        && isPastOrNow(data.updatedAt);
+    }
+
+    function isValidCertificate(data) {
+      return data.keys().hasAll([
+          'roundNumber', 'playerName', 'roadTitle', 'carName',
+          'completionTimeSec', 'coinsEarned', 'stars', 'completedAt'
+        ])
+        && data.keys().hasOnly([
+          'roundNumber', 'playerName', 'roadTitle', 'carName',
+          'completionTimeSec', 'coinsEarned', 'stars', 'completedAt'
+        ])
+        && data.roundNumber is int && data.roundNumber >= 1 && data.roundNumber <= 50
+        && isValidString(data.playerName, 1, 40)
+        && isValidString(data.roadTitle, 1, 80)
+        && isValidString(data.carName, 1, 64)
+        && data.completionTimeSec is int && data.completionTimeSec >= 1 && data.completionTimeSec <= 3600
+        && data.coinsEarned is int && data.coinsEarned >= 0 && data.coinsEarned <= 100000
+        && data.stars is int && data.stars >= 1 && data.stars <= 3
+        && isPastOrNow(data.completedAt);
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'displayName', 'highestRound',
+          'completedCount', 'totalStars', 'selectedCarName', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'displayName', 'highestRound',
+          'completedCount', 'totalStars', 'selectedCarName', 'updatedAt'
+        ])
+        && data.userId == userId
+        && isValidString(data.displayName, 1, 40)
+        && data.highestRound is int && data.highestRound >= 1 && data.highestRound <= 50
+        && data.completedCount is int && data.completedCount >= 0 && data.completedCount <= 50
+        && data.totalStars is int && data.totalStars >= 0 && data.totalStars <= 150
+        && isValidString(data.selectedCarName, 1, 64)
+        && isPastOrNow(data.updatedAt);
+    }
+
+    function isValidReleaseConfig(data) {
+      return data.keys().hasAll([
+          'latestVersionCode', 'latestVersionName', 'apkDownloadUrl',
+          'releaseNotes', 'mandatory', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'latestVersionCode', 'latestVersionName', 'apkDownloadUrl',
+          'releaseNotes', 'mandatory', 'updatedAt'
+        ])
+        && data.latestVersionCode is int && data.latestVersionCode >= 1 && data.latestVersionCode <= 100000
+        && isValidString(data.latestVersionName, 1, 32)
+        && data.apkDownloadUrl is string && data.apkDownloadUrl.size() <= 500
+        && (data.apkDownloadUrl.size() == 0 || data.apkDownloadUrl.matches('^https://.*'))
+        && data.releaseNotes is string && data.releaseNotes.size() <= 1000
+        && data.mandatory is bool
+        && isPastOrNow(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidId(userId) && isValidProfile(incoming(), userId);
+      allow update: if isOwner(userId)
+        && isValidProfile(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner(userId);
+
+      match /ownedCars/{carId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(carId) && isValidOwnedCar(incoming(), carId);
+        allow update: if isOwner(userId)
+          && isValidOwnedCar(incoming(), carId)
+          && incoming().carId == existing().carId
+          && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId);
+      }
+
+      match /certificates/{roundId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(roundId) && isValidCertificate(incoming());
+        allow update: if isOwner(userId)
+          && isValidCertificate(incoming())
+          && incoming().roundNumber == existing().roundNumber
+          && incoming().completedAt == existing().completedAt;
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn() && request.query.limit <= 100;
+      allow create: if isOwner(userId) && isValidId(userId) && isValidLeaderboardEntry(incoming(), userId);
+      allow update: if isOwner(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().userId == existing().userId;
+      allow delete: if isOwner(userId);
+    }
+
+    match /app_config/{configId} {
+      allow get: if isSignedIn() && configId == 'latest_release';
+      allow list: if false;
+      allow create, update: if isAdmin() && configId == 'latest_release' && isValidReleaseConfig(incoming());
+      allow delete: if isAdmin() && configId == 'latest_release';
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

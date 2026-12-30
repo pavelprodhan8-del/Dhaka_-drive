@@ -1,0 +1,6 @@
+{
+  "name": "Dhaka Drive",
+  "description": "Realistic 2D Bangladesh Private Car Driving Simulator with 50 rounds, showroom, garage customization, fuel stations, police chases, and digital certificates.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
